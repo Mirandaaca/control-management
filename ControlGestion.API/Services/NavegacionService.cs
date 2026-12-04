@@ -32,6 +32,11 @@ public class NavegacionService(HttpClient http, IOptions<NavegacionOptions> opci
     public static ServicioNoDisponibleException OrdenNoDisponible() =>
         new(CodigoOrdenNoDisponible, MensajeOrdenNoDisponible);
 
+    // Las rutas, sobre Navegacion:Url (https://api.heigit.org/). Desde el 24/11/2026, OpenRouteService atiende solo ahí:
+    // el camino en openrouteservice/… y el orden de las visitas (VROOM) en vroom/v0. api.openrouteservice.org responde 410.
+    private const string RutaDelCamino = "openrouteservice/v2/directions/{0}/json";
+    private const string RutaDelOrden = "vroom/v0";
+
     // OpenRouteService no tiene perfil de moto: la moto va por donde va un auto.
     private static string Perfil(MedioDeTransporte medio) => medio == MedioDeTransporte.Pie ? "foot-walking" : "driving-car";
 
@@ -56,7 +61,7 @@ public class NavegacionService(HttpClient http, IOptions<NavegacionOptions> opci
             throw NoDisponible();
         }
 
-        var respuesta = await EnviarAsync<RespuestaDelProveedor>(configuracion.Clave, $"v2/directions/{perfil}/json", new
+        var respuesta = await EnviarAsync<RespuestaDelProveedor>(configuracion.Clave, string.Format(RutaDelCamino, perfil), new
         {
             coordinates = new[] { new[] { longitud, latitud }, new[] { longitudDestino, latitudDestino } },
             language = "es",
@@ -94,7 +99,7 @@ public class NavegacionService(HttpClient http, IOptions<NavegacionOptions> opci
         }
 
         // Los trabajos se numeran desde 1, como pide el proveedor; sin "end", el vehículo no vuelve. "g" pide la distancia.
-        var respuesta = await EnviarAsync<OrdenDelProveedor>(configuracion.Clave, "optimization", new
+        var respuesta = await EnviarAsync<OrdenDelProveedor>(configuracion.Clave, RutaDelOrden, new
         {
             jobs = destinos.Select((d, i) => new { id = i + 1, location = new[] { d.Longitud, d.Latitud } }),
             vehicles = new[] { new { id = 1, profile = Perfil(medio), start = new[] { longitud, latitud } } },
@@ -266,14 +271,14 @@ public class NavegacionService(HttpClient http, IOptions<NavegacionOptions> opci
         return true;
     }
 
-    // Solo lo que se usa de la respuesta de /optimization (VROOM): el código (0 es que salió bien) y los pasos en orden.
+    // Solo lo que se usa de la respuesta de /vroom/v0 (VROOM): el código (0 es que salió bien) y los pasos en orden.
     private sealed record OrdenDelProveedor(int Code, List<RutaOrdenada>? Routes);
 
     private sealed record RutaOrdenada(double Duration, double Distance, List<PasoOrdenado>? Steps);
 
     private sealed record PasoOrdenado(string? Type, int? Id);
 
-    // Solo lo que se usa de la respuesta de /v2/directions/{perfil}/json.
+    // Solo lo que se usa de la respuesta de /openrouteservice/v2/directions/{perfil}/json.
     private sealed record RespuestaDelProveedor(List<RutaDelProveedor>? Routes);
 
     private sealed record RutaDelProveedor(ResumenDelProveedor? Summary, string? Geometry, List<SegmentoDelProveedor>? Segments);

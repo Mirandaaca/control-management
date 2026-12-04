@@ -122,7 +122,7 @@ public class NavegacionTests(ApiDePrueba api)
         Assert.Equal(HttpStatusCode.OK, (await PedirAsync(fabrica, r, $"{DesdeElOrigen}&medio={medio}")).StatusCode);
 
         var pedido = Assert.Single(proveedor.Pedidos);
-        Assert.Equal($"/v2/directions/{perfil}/json", pedido.Url.AbsolutePath);
+        Assert.Equal($"/openrouteservice/v2/directions/{perfil}/json", pedido.Url.AbsolutePath);
         Assert.Equal(_clave, pedido.Clave);
         Assert.DoesNotContain(_clave, pedido.Url.ToString());
         // [longitud, latitud]: el origen del celular y el destino del cliente en la base.
