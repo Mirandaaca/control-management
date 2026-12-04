@@ -96,7 +96,7 @@ public class PedidosCaminoTests(ApiDePrueba api)
         Assert.Equal(1202, caminos.GetProperty("principal").GetProperty("distanciaMetros").GetInt32());
         Assert.Single(caminos.GetProperty("alternativas").EnumerateArray());
         var pedido = Assert.Single(proveedor.Pedidos);
-        Assert.Equal("/v2/directions/foot-walking/json", pedido.Url.AbsolutePath);
+        Assert.Equal("/openrouteservice/v2/directions/foot-walking/json", pedido.Url.AbsolutePath);
         // [longitud, latitud]: el origen del celular y el destino del cliente en la base.
         Assert.Equal(new[] { -63.19m, -17.78m }, Coordenada(pedido.Cuerpo, 0));
         Assert.Equal(new[] { -63.1702m, -17.7701m }, Coordenada(pedido.Cuerpo, 1));

@@ -6,7 +6,8 @@ using System.Text.Json;
 namespace ControlGestion.API.Tests.Infraestructura;
 
 /// <summary>
-/// Responde como OpenRouteService (POST /v2/directions/{perfil}/json), sin salir a internet. Guarda cada pedido (la URL,
+/// Responde como OpenRouteService (POST /openrouteservice/v2/directions/{perfil}/json, y VROOM en /vroom/v0, en
+/// api.heigit.org desde el 24/11/2026), sin salir a internet. Guarda cada pedido (la URL,
 /// la clave y el cuerpo) para que la prueba revise qué mandó la API. Sin <see cref="Responder"/>, responde un camino
 /// principal y una alternativa, con la línea codificada como la manda el proveedor.
 /// </summary>
@@ -32,7 +33,7 @@ public class OpenRouteServiceFalso : HttpMessageHandler
         var clave = pedido.Headers.TryGetValues("Authorization", out var valores) ? valores.Single() : null;
         Pedidos.Enqueue(new Pedido(pedido.RequestUri!, clave, cuerpo));
         if (Responder != null) return Responder();
-        return pedido.RequestUri!.AbsolutePath.EndsWith("/optimization")
+        return pedido.RequestUri!.AbsolutePath == "/vroom/v0"
             ? Json(HttpStatusCode.OK, OrdenAlReves(cuerpo))
             : Json(HttpStatusCode.OK, Ejemplo);
     }

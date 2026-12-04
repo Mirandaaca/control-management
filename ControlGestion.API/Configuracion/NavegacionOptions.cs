@@ -13,7 +13,8 @@ public class NavegacionOptions
 
     public string? Clave { get; set; }
 
-    public string Url { get; set; } = "https://api.openrouteservice.org/";
+    /// <summary>La raíz de los servicios de HeiGIT (OpenRouteService y VROOM) desde el 24/11/2026.</summary>
+    public string Url { get; set; } = "https://api.heigit.org/";
 
     /// <summary>Pedidos al proveedor por día de Bolivia, entre todos los usuarios. El plan gratuito permite 2.000.</summary>
     public int TopeDiario { get; set; } = 1800;
@@ -40,7 +41,7 @@ public class NavegacionOptionsValidator : IValidateOptions<NavegacionOptions>
     {
         var errores = new List<string>();
         if (!Uri.TryCreate(opciones.Url, UriKind.Absolute, out _))
-            errores.Add("'Navegacion:Url' debe ser una dirección completa, como https://api.openrouteservice.org/.");
+            errores.Add("'Navegacion:Url' debe ser una dirección completa, como https://api.heigit.org/.");
         if (opciones.TopeDiario <= 0)
             errores.Add("'Navegacion:TopeDiario' debe ser mayor que cero.");
         if (opciones.CaminosPorUsuarioAlDia <= 0)

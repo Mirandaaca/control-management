@@ -97,7 +97,7 @@ public class ReordenarTests(ApiDePrueba api)
 
         // El pedido: los clientes de la base como trabajos, el promotor sale de donde está y no vuelve.
         var pedido = Assert.Single(proveedor.Pedidos);
-        Assert.Equal("/optimization", pedido.Url.AbsolutePath);
+        Assert.Equal("/vroom/v0", pedido.Url.AbsolutePath);
         Assert.Equal(_clave, pedido.Clave);
         var trabajos = pedido.Cuerpo.GetProperty("jobs").EnumerateArray().ToArray();
         Assert.Equal(new[] { 1, 2, 3 }, trabajos.Select(t => t.GetProperty("id").GetInt32()));
